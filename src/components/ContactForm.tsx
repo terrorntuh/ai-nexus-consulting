@@ -34,12 +34,6 @@ export function ContactForm() {
 
       setStatus('success');
       setForm({ name: '', email: '', company: '', message: '' });
-      void fetch('/api/leads/analyze', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: result.id }),
-        keepalive: true,
-      }).catch(console.error);
     } catch {
       setError(fallback);
       setStatus('error');
