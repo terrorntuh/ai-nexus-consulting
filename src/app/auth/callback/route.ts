@@ -7,9 +7,11 @@ export async function GET(request: Request) {
 
     if (code) {
         const supabase = await createClient();
-        await supabase.auth.exchangeCodeForSession(code);
+        const { error } = await supabase.auth.exchangeCodeForSession(code);
+        if (!error) return NextResponse.redirect(new URL('/portal', requestUrl));
     }
 
-    // URL to redirect to after sign in process completes
-    return NextResponse.redirect(`${requestUrl.origin}/portal`);
+    const login = new URL('/portal/login', requestUrl);
+    login.searchParams.set('error', 'Sign-in could not be completed. Please try again.');
+    return NextResponse.redirect(login);
 }
