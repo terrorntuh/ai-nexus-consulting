@@ -1,20 +1,13 @@
+import { hasAdminAccess } from '@/lib/admin-access';
 import { NextResponse } from 'next/server';
 import { createServerClient } from '@/lib/supabase';
 
 export async function GET() {
-    const supabase = createServerClient();
-
-    if (!supabase) {
-        // Return mock data when DB isn't configured
-        return NextResponse.json({
-            totalTokens: 0,
-            apiSpend: 0,
-            leadCount: 0,
-            rateLimitHits: 0,
-            hourlyTokens: Array(24).fill(0),
-            recentLeads: [],
-        });
+    if (!(await hasAdminAccess())) {
+        return NextResponse.json({ error: 'Administrator access required.' }, { status: 403 });
     }
+    const supabase = createServerClient();
+    if (!supabase) return NextResponse.json({ error: 'Database unavailable.' }, { status: 503 });
 
     try {
         // ─── Token Usage (fault-tolerant) ─── //
@@ -48,25 +41,14 @@ export async function GET() {
             console.warn('[METRICS] usage_logs unavailable, using defaults');
         }
 
-        // ─── Leads (fault-tolerant) ─── //
-        let leadCount = 0;
-        let recentLeads: Array<Record<string, unknown>> = [];
-
-        try {
-            const { count } = await supabase
-                .from('leads')
-                .select('*', { count: 'exact', head: true });
-            leadCount = count || 0;
-
-            const { data } = await supabase
-                .from('leads')
-                .select('id, name, email, company, status, score, analysis, draft_reply, created_at')
-                .order('created_at', { ascending: false })
-                .limit(5);
-            recentLeads = data || [];
-        } catch {
-            console.warn('[METRICS] leads unavailable, using defaults');
-        }
+        const { data, count, error: leadError } = await supabase
+            .from('leads')
+            .select('id, name, email, company, status, score, analysis, draft_reply, created_at', { count: 'exact' })
+            .order('created_at', { ascending: false })
+            .limit(5);
+        if (leadError) return NextResponse.json({ error: 'Enquiries unavailable.' }, { status: 503 });
+        const leadCount = count ?? 0;
+        const recentLeads = data ?? [];
 
         const apiSpend = (totalTokens / 1_000_000) * 0.075;
 
@@ -77,17 +59,8 @@ export async function GET() {
             rateLimitHits,
             hourlyTokens,
             recentLeads,
-        });
-    } catch (error) {
-        console.error('[METRICS ERROR]', error);
-        // Even on total failure, return safe defaults so the frontend never crashes
-        return NextResponse.json({
-            totalTokens: 0,
-            apiSpend: 0,
-            leadCount: 0,
-            rateLimitHits: 0,
-            hourlyTokens: Array(24).fill(0),
-            recentLeads: [],
-        });
+        }, { headers: { 'Cache-Control': 'private, no-store' } });
+    } catch {
+        return NextResponse.json({ error: 'Dashboard unavailable.' }, { status: 503 });
     }
 }
