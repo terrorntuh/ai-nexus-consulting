@@ -14,12 +14,12 @@ export async function POST(request: Request) {
     });
 
     if (error) {
-        return NextResponse.redirect(`${requestUrl.origin}/portal/login?error=${error.message}`, {
-            status: 301,
+        return NextResponse.redirect(`${requestUrl.origin}/portal/login?error=Unable%20to%20sign%20in.%20Please%20check%20your%20details.`, {
+            status: 303,
         });
     }
 
     return NextResponse.redirect(`${requestUrl.origin}/portal`, {
-        status: 301,
+        status: 303,
     });
 }
