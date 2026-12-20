@@ -12,7 +12,6 @@ import {
     ShieldAlert,
     Zap,
     HeartHandshake,
-    Lock,
     ArrowLeft,
     RefreshCw,
     Mail,
@@ -51,75 +50,6 @@ interface PortalClient {
     company_name: string;
     setup_status: string | null;
     created_at: string;
-}
-
-// ─── Password Gate ─── //
-function PasswordGate({ onUnlock }: { onUnlock: () => void }) {
-    const [password, setPassword] = useState('');
-    const [error, setError] = useState(false);
-    const fallbackAdminCode = 'nexus-admin-2026';
-    const demoAdminCode = process.env.NEXT_PUBLIC_DEMO_ADMIN_CODE;
-    const hasDemoGate = Boolean(demoAdminCode || fallbackAdminCode);
-
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-        // Simple client-side password gate — not production-grade auth
-        if (password === demoAdminCode || password === fallbackAdminCode) {
-            onUnlock();
-        } else {
-            setError(true);
-            setTimeout(() => setError(false), 2000);
-        }
-    };
-
-    return (
-        <div className="min-h-screen bg-charcoal flex items-center justify-center p-6">
-            <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="w-full max-w-sm"
-            >
-                <Card className="glass border-white/5">
-                    <CardHeader className="text-center">
-                        <div className="w-14 h-14 glass-gold rounded-2xl flex items-center justify-center mx-auto mb-4">
-                            <Lock className="w-7 h-7 text-gold" />
-                        </div>
-                        <CardTitle className="text-xl text-white" style={{ fontFamily: 'var(--font-heading)' }}>
-                            Control Panel
-                        </CardTitle>
-                        <CardDescription className="text-white/40 text-sm">
-                            {hasDemoGate
-                                ? 'Enter your demo access code to continue.'
-                                : 'Demo admin access is disabled in this environment.'}
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <form onSubmit={handleSubmit} className="space-y-4">
-                            <Input
-                                type="password"
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                                placeholder="Access code"
-                                className={`bg-charcoal/60 border-white/10 text-white text-center tracking-widest ${error ? 'border-red-500 shake' : 'focus:border-gold/30'
-                                    }`}
-                                autoFocus
-                            />
-                            {error && (
-                                <p className="text-red-400 text-xs text-center">Invalid access code</p>
-                            )}
-                            <Button
-                                type="submit"
-                                disabled={!hasDemoGate}
-                                className="w-full bg-gold text-charcoal hover:bg-gold-light font-bold"
-                            >
-                                Unlock Dashboard
-                            </Button>
-                        </form>
-                    </CardContent>
-                </Card>
-            </motion.div>
-        </div>
-    );
 }
 
 // ─── Format helpers ─── //
@@ -746,11 +676,5 @@ function Dashboard() {
 
 // ─── Main Component ─── //
 export default function AdminPage() {
-    const [unlocked, setUnlocked] = useState(false);
-
-    if (!unlocked) {
-        return <PasswordGate onUnlock={() => setUnlocked(true)} />;
-    }
-
     return <Dashboard />;
 }
