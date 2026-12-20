@@ -2,23 +2,25 @@ import { NextResponse } from 'next/server';
 import { createServerClient } from '@/lib/supabase';
 
 export async function POST(req: Request) {
+    const body = await req.json().catch(() => null);
+    const clean = (value: unknown) => typeof value === 'string' ? value.trim() : '';
+    const name = clean(body?.name);
+    const email = clean(body?.email);
+    const company = clean(body?.company);
+    const message = clean(body?.message);
+
+    if (!name || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return NextResponse.json(
+            { error: 'Enter your name, a valid email address and a message.' },
+            { status: 400 }
+        );
+    }
+
     try {
-        const { name, email, company, message } = await req.json();
-
-        // Validation
-        if (!name || !email || !message) {
-            return NextResponse.json(
-                { error: 'Name, email, and message are required.' },
-                { status: 400 }
-            );
-        }
-
         const supabase = createServerClient();
 
         if (!supabase) {
-            // DB not configured — still accept the lead but log it
-            console.log('[LEAD]', { name, email, company, message });
-            return NextResponse.json({ success: true, id: 'local-fallback' });
+            return NextResponse.json({ error: 'Enquiries are temporarily unavailable.' }, { status: 503 });
         }
 
         const { data, error } = await supabase
@@ -27,14 +29,13 @@ export async function POST(req: Request) {
             .select('id')
             .single();
 
-        if (error) {
-            console.error('[LEADS ERROR]', error);
+        if (error || !data?.id) {
             return NextResponse.json({ error: 'Failed to save lead.' }, { status: 500 });
         }
 
         return NextResponse.json({ success: true, id: data.id });
     } catch {
-        return NextResponse.json({ error: 'Invalid request.' }, { status: 400 });
+        return NextResponse.json({ error: 'Failed to save lead.' }, { status: 500 });
     }
 }
 
