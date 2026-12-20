@@ -1,4 +1,5 @@
 import React from 'react';
+import Link from 'next/link';
 import { createClient } from '@/utils/supabase/server';
 import { redirect } from 'next/navigation';
 import { Navbar } from '@/components/Navbar';
@@ -32,6 +33,7 @@ export default async function PortalDashboard() {
     const { data: documents } = await supabase
         .from('client_documents')
         .select('*')
+        .eq('client_id', user.id)
         .order('uploaded_at', { ascending: false });
 
     return (
@@ -50,6 +52,11 @@ export default async function PortalDashboard() {
                             <Badge variant="outline" className="border-emerald-500/30 text-emerald-400 bg-emerald-500/5">
                                 Secure Connection
                             </Badge>
+                            {user.app_metadata?.ai_nexus_admin === true && (
+                                <Link href="/admin" className="text-sm font-semibold text-white underline">
+                                    Admin dashboard
+                                </Link>
+                            )}
                         </div>
                         <h1 className="text-4xl font-bold tracking-tight text-white mt-4" style={{ fontFamily: 'var(--font-heading)' }}>
                             Welcome back, {clientProfile?.company_name || 'Enterprise Client'}
