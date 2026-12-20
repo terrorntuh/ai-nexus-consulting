@@ -1,4 +1,5 @@
-import { NextResponse } from 'next/server';
+import { analyseLead } from '@/lib/lead-analysis';
+import { after, NextResponse } from 'next/server';
 import { createServerClient } from '@/lib/supabase';
 
 export async function POST(req: Request) {
@@ -33,6 +34,13 @@ export async function POST(req: Request) {
             return NextResponse.json({ error: 'Failed to save lead.' }, { status: 500 });
         }
 
+        after(async () => {
+            try {
+                await analyseLead(data.id);
+            } catch {
+                console.error('Enquiry saved but follow-up failed.');
+            }
+        });
         return NextResponse.json({ success: true, id: data.id });
     } catch {
         return NextResponse.json({ error: 'Failed to save lead.' }, { status: 500 });
