@@ -7,7 +7,7 @@ export const maxDuration = 30;
 
 export async function POST(req: Request) {
     const startTime = Date.now();
-    const { messages }: { messages: UIMessage[] } = await req.json();
+    const { messages }: { messages: UIMessage[] } = (await req.json().catch(() => null)) ?? {};
 
     if (!Array.isArray(messages) || !messages.length || messages.length > 20 ||
         JSON.stringify(messages).length > 24000 ||
@@ -19,7 +19,7 @@ export async function POST(req: Request) {
 
     const result = await streamText({
         model: google('gemini-2.5-flash'),
-        system: `You are NEX, the AI assistant for AI Nexus Consulting in South Africa. Explain the most relevant option briefly and ask one practical question.
+        system: `You are NEX, the AI assistant for AI Nexus Consulting in South Africa. Use plain text without Markdown. Basic websites include service information and a contact route. Explain the most relevant option in under 70 words and ask one practical question.
 A Basic Website starts at R3,500 once-off. A Website + Lead System starts at R8,500 once-off for up to five core pages. Custom apps and workflow pilots start at R18,000 per pilot. Consulting is scoped individually.
 Never promise outcomes, deadlines, discounts or bookings. Never request secrets or identity documents. Do not claim to have submitted anything. For quotes and human help, direct people to the website enquiry form or sales@ainexusconsulting.co.za. Stay on topic.`,
         maxOutputTokens: 300,
