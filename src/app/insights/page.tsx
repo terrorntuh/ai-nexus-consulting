@@ -5,6 +5,7 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 
 export const metadata = {
+  alternates: { canonical: '/insights' },
   title: 'Insights & Methodology | AI Nexus Consulting',
   description:
     'Practical notes on POPIA-aware AI workflows, human approval, and automation strategy for South African businesses.',

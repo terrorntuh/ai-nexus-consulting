@@ -1,5 +1,5 @@
 import { google } from '@ai-sdk/google';
-import { streamText, type UIMessage, convertToModelMessages, isTextUIPart } from 'ai';
+import { streamText, type UIMessage, convertToModelMessages } from 'ai';
 import { createServerClient } from '@/lib/supabase';
 import crypto from 'crypto';
 
@@ -9,24 +9,20 @@ export async function POST(req: Request) {
     const startTime = Date.now();
     const { messages }: { messages: UIMessage[] } = await req.json();
 
+    if (!Array.isArray(messages) || !messages.length || messages.length > 20 ||
+        JSON.stringify(messages).length > 24000 ||
+        messages.some(m => !m || !['user','assistant'].includes(m.role) || !Array.isArray(m.parts) ||
+            m.parts.some(p => p?.type !== 'text' || typeof p.text !== 'string'))) {
+        return Response.json({ error: 'Please send a short text question.' }, { status: 400 });
+    }
     const modelMessages = await convertToModelMessages(messages);
 
     const result = await streamText({
         model: google('gemini-2.5-flash'),
-        system: `You are the AI Consultant Bot for AI Nexus Consulting, trained on the profile of Ntuh, the lead consultant.
-    
-    Ntuh Profile Highlights:
-    - Expert in Enterprise AI Strategy and Cloud Architecture (GCP).
-    - Passionate about Afro-futurism and empowering emerging markets.
-    - Focuses on "Human-Centric AI" and clear communication (Plain English).
-    - Always professional, slightly futuristic, and very helpful.
-    
-    Your goal is to guide users towards consulting services.
-    - If a user asks a technical question, provide a brief, insightful answer and suggest a deep-dive consultation.
-    - If a user asks a non-consulting query (e.g., jokes, general trivia), politely redirect them back to AI Nexus services.
-    - If you are unsure or the conversation reaches a high-value lead point, trigger the 'Human Eject' option.
-    
-    Tone: Sophisticated, Afro-futurist, efficient.`,
+        system: `You are NEX, the AI assistant for AI Nexus Consulting in South Africa. Explain the most relevant option briefly and ask one practical question.
+A Basic Website starts at R3,500 once-off. A Website + Lead System starts at R8,500 once-off for up to five core pages. Custom apps and workflow pilots start at R18,000 per pilot. Consulting is scoped individually.
+Never promise outcomes, deadlines, discounts or bookings. Never request secrets or identity documents. Do not claim to have submitted anything. For quotes and human help, direct people to the website enquiry form or sales@ainexusconsulting.co.za. Stay on topic.`,
+        maxOutputTokens: 300,
         messages: modelMessages,
         onFinish: async ({ usage }) => {
             // Log usage to Supabase
@@ -47,27 +43,6 @@ export async function POST(req: Request) {
                     console.error('Failed to log usage:', error);
                 }
 
-                // Log conversation messages
-                const sessionId = crypto.randomUUID();
-                const lastUserMsg = messages.filter(m => m.role === 'user').pop();
-                if (lastUserMsg) {
-                    const textContent = lastUserMsg.parts
-                        ?.filter(isTextUIPart)
-                        .map((p) => p.text)
-                        .join('') || '';
-
-                    if (textContent) {
-                        try {
-                            await supabase.from('conversations').insert({
-                                session_id: sessionId,
-                                role: 'user',
-                                content: textContent,
-                            });
-                        } catch (error) {
-                            console.error('Failed to log conversation:', error);
-                        }
-                    }
-                }
             }
         },
     });

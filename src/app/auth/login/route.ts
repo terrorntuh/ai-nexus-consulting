@@ -8,18 +8,19 @@ export async function POST(request: Request) {
     const password = String(formData.get('password'));
     const supabase = await createClient();
 
-    const { error } = await supabase.auth.signInWithPassword({
+    const { data, error } = await supabase.auth.signInWithPassword({
         email,
         password,
     });
 
     if (error) {
-        return NextResponse.redirect(`${requestUrl.origin}/portal/login?error=${error.message}`, {
-            status: 301,
+        return NextResponse.redirect(`${requestUrl.origin}/portal/login?error=Unable%20to%20sign%20in.%20Please%20check%20your%20details.`, {
+            status: 303,
         });
     }
 
-    return NextResponse.redirect(`${requestUrl.origin}/portal`, {
-        status: 301,
+    const path = data.user?.app_metadata?.ai_nexus_admin === true ? '/admin' : '/portal';
+    return NextResponse.redirect(new URL(path, requestUrl), {
+        status: 303,
     });
 }

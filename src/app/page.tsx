@@ -127,10 +127,9 @@ export default function Home() {
               Websites, apps and AI systems that actually work.
             </h1>
             <p className="mt-7 max-w-2xl text-lg leading-8 text-ink/68 md:text-xl">
-              AI Nexus builds credible websites, custom web apps, and human-in-the-loop AI
-              systems for South African businesses. Start with a useful online presence, then add
-              lead capture, consulting, and workflows that organise admin work with human
-              approval.
+              We build websites for South African businesses from R3,500. Need more than a site?
+              We can route quote requests to your team, build a client portal or use AI to
+              draft replies for you to approve.
             </p>
 
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
@@ -266,7 +265,7 @@ export default function Home() {
         <div className="grid items-start gap-12 lg:grid-cols-[0.9fr_1.1fr]">
           <div className="section-heading mx-0 max-w-xl text-left">
             <p>The pitch, sharper</p>
-            <h2>The website is the entry offer. Apps are the upgrade. Consulting is the trust layer.</h2>
+            <h2>What happens after a customer clicks “Get a quote”?</h2>
             <span>
               Many teams first need a credible website, clear offers, and working lead capture. When
               the business is ready, AI Nexus can add portals, dashboards, workflow automation, and
@@ -303,7 +302,7 @@ export default function Home() {
       <section id="process" className="section-shell bg-ink text-white">
         <div className="section-heading text-white">
           <p>How we build</p>
-          <h2>From website launch to useful operating system.</h2>
+          <h2>How we take your project from idea to launch.</h2>
         </div>
 
         <div className="path-grid">
@@ -321,7 +320,7 @@ export default function Home() {
         <div className="fit-band">
           <div>
             <Sparkles className="h-7 w-7 text-coral" />
-            <h2>Best fit: owner-led teams that need a better website, simple apps, cleaner leads, and less admin drag.</h2>
+            <h2>Built for business owners who handle their own enquiries.</h2>
           </div>
           <div className="industry-list">
             {industries.map((industry) => (

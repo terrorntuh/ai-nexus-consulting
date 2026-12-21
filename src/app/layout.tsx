@@ -21,7 +21,7 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "AI Nexus Consulting | Websites, Apps & Human-Loop AI Consulting",
+  title: "AI Nexus Consulting | Websites, Apps & AI in South Africa",
   description:
     "South Africa-based websites, custom apps, lead capture systems, and human-reviewed AI consulting for businesses that need a credible online presence and less admin drag.",
   keywords: [
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     title: "AI Nexus Consulting",
-    description: "Websites, apps, lead systems, and human-loop AI consulting for South African businesses",
+    description: "Websites, apps, lead systems, and human-reviewed AI consulting for South African businesses",
     url: siteUrl,
     siteName: "AI Nexus Consulting",
     type: "website",
@@ -74,7 +74,7 @@ const structuredData = {
   name: "AI Nexus Consulting",
   url: siteUrl,
   description:
-    "AI Nexus Consulting builds business websites, custom web apps, lead capture systems, and human-loop AI workflows for South African service businesses.",
+    "AI Nexus Consulting builds business websites, custom web apps, lead capture systems, and human-reviewed AI workflows for South African service businesses.",
   email: "sales@ainexusconsulting.co.za",
   priceRange: "From R3500",
   address: {

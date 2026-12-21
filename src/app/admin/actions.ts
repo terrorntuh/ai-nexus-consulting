@@ -1,9 +1,11 @@
 'use server';
 
 import { createClient } from '@supabase/supabase-js';
+import { hasAdminAccess } from '@/lib/admin-access';
 import { revalidatePath } from 'next/cache';
 
-function createSupabaseAdmin() {
+async function createSupabaseAdmin() {
+    if (!(await hasAdminAccess())) throw new Error('Administrator access required.');
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
@@ -17,7 +19,7 @@ function createSupabaseAdmin() {
 }
 
 export async function fetchClients() {
-    const supabaseAdmin = createSupabaseAdmin();
+    const supabaseAdmin = await createSupabaseAdmin();
     const { data: clients, error } = await supabaseAdmin
         .from('clients')
         .select('*')
@@ -28,7 +30,7 @@ export async function fetchClients() {
 }
 
 export async function createPortalClient(email: string, company_name: string, tempPassword?: string) {
-    const supabaseAdmin = createSupabaseAdmin();
+    const supabaseAdmin = await createSupabaseAdmin();
     const initialPassword = tempPassword || process.env.DEFAULT_PORTAL_TEMP_PASSWORD;
     if (!initialPassword) {
         throw new Error('Missing DEFAULT_PORTAL_TEMP_PASSWORD. Set it in the private deployment environment.');
@@ -67,7 +69,7 @@ export async function createPortalClient(email: string, company_name: string, te
 }
 
 export async function uploadClientDocument(formData: FormData) {
-    const supabaseAdmin = createSupabaseAdmin();
+    const supabaseAdmin = await createSupabaseAdmin();
     const file = formData.get('file') as File;
     const title = formData.get('title') as string;
     const description = formData.get('description') as string;
