@@ -2,7 +2,7 @@ import { hasAdminAccess } from '@/lib/admin-access';
 import { NextResponse } from 'next/server';
 import { createServerClient } from '@/lib/supabase';
 
-export async function GET() {
+export async function GET(request: Request) {
     if (!(await hasAdminAccess())) {
         return NextResponse.json({ error: 'Administrator access required.' }, { status: 403 });
     }
@@ -41,11 +41,13 @@ export async function GET() {
             console.warn('[METRICS] usage_logs unavailable, using defaults');
         }
 
+        const page = Math.max(0, Math.min(100000, parseInt(new URL(request.url).searchParams.get('page') || '0', 10) || 0));
         const { data, count, error: leadError } = await supabase
             .from('leads')
-            .select('id, name, email, company, status, score, analysis, draft_reply, created_at', { count: 'exact' })
+            .select('id, name, email, company, message, status, score, analysis, draft_reply, created_at', { count: 'exact' })
             .order('created_at', { ascending: false })
-            .limit(5);
+            .order('id', { ascending: false })
+            .range(page * 10, page * 10 + 9);
         if (leadError) return NextResponse.json({ error: 'Enquiries unavailable.' }, { status: 503 });
         const leadCount = count ?? 0;
         const recentLeads = data ?? [];

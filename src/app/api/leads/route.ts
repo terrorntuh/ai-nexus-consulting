@@ -10,7 +10,7 @@ export async function POST(req: Request) {
     const company = clean(body?.company);
     const message = clean(body?.message);
 
-    if (!name || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (!name || !message || name.length > 150 || company.length > 200 || email.length > 254 || message.length > 4000 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         return NextResponse.json(
             { error: 'Enter your name, a valid email address and a message.' },
             { status: 400 }

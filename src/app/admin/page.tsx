@@ -36,6 +36,7 @@ interface Metrics {
         name: string;
         email: string;
         company: string | null;
+        message: string | null;
         status: string;
         score: number | null;
         analysis: string | null;
@@ -75,28 +76,37 @@ function Dashboard() {
     const [selectedLead, setSelectedLead] = useState<Metrics['recentLeads'][0] | null>(null);
 
     // ─── Metrics Fetching ─── //
-    const fetchMetrics = async () => {
+    const [page, setPage] = useState(0);
+    const [problem, setProblem] = useState(false);
+    const latest = React.useRef(0);
+    const fetchMetrics = React.useCallback(async () => {
+        const current = ++latest.current;
         setLoading(true);
         try {
-            const res = await fetch('/api/admin/metrics');
+            const res = await fetch(`/api/admin/metrics?page=${page}`, { cache: 'no-store' });
             if (!res.ok) throw new Error('Failed to fetch');
 
             const data = await res.json();
             if (data.error) throw new Error(data.error);
 
+            if (current !== latest.current) return;
+            setProblem(false);
             setMetrics(data);
 
-        } catch (err) {
-            console.error('Failed to fetch metrics:', err);
+        } catch {
+            if (current !== latest.current) return;
+            setProblem(true);
+            setMetrics(null);
+            setSelectedLead(null);
         }
         setLoading(false);
-    };
+    }, [page]);
 
     useEffect(() => {
         fetchMetrics();
         const interval = setInterval(fetchMetrics, 30000);
-        return () => clearInterval(interval);
-    }, []);
+        return () => { latest.current++; clearInterval(interval); };
+    }, [fetchMetrics]);
 
     // ─── Stats Config ─── //
     const recentLeads = metrics?.recentLeads ?? [];
@@ -434,13 +444,20 @@ function Dashboard() {
                             </Card>
                         </div>
 
-                        {/* Recent Leads */}
+                        {problem && <p role="alert">Could not load enquiries. Refresh or sign in again.</p>}
+                        {metrics && (metrics.leadCount > 10 || page > 0) && (
+                            <nav aria-label="Enquiries" className="flex items-center justify-between gap-3 text-sm text-white">
+                                <button disabled={loading || page === 0} onClick={() => setPage(page - 1)}>Newer</button>
+                                <span>Page {page + 1}</span>
+                                <button disabled={loading || (page + 1) * 10 >= metrics.leadCount} onClick={() => setPage(page + 1)}>Older</button>
+                            </nav>
+                        )}
                         {metrics && metrics.recentLeads.length > 0 && (
                             <Card className="glass border-white/5">
                                 <CardHeader>
                                     <CardTitle className="text-xs font-bold uppercase tracking-widest text-white/40 flex items-center gap-2">
                                         <Users className="w-4 h-4" />
-                                        Website lead intelligence
+                                        LeadFlow · Website enquiries
                                     </CardTitle>
                                 </CardHeader>
                                 <CardContent>
@@ -636,7 +653,11 @@ function Dashboard() {
                         {/* Modal Body */}
                         <div className="p-6 space-y-6 max-h-[70vh] overflow-y-auto">
 
-                            {/* AI Analysis */}
+                            <div>
+                                <h4 className="mb-2 text-sm font-bold text-white">Original enquiry</h4>
+                                <p className="whitespace-pre-wrap break-words text-white/90">{selectedLead.message || 'No message recorded.'}</p>
+                                <a className="mt-3 inline-block text-gold underline" href={`mailto:${encodeURIComponent(selectedLead.email).replace('%40','@')}`}>Reply by email</a>
+                            </div>
                             <div className="glass-gold p-4 rounded-lg border border-gold/10">
                                 <h4 className="text-xs font-bold text-gold uppercase tracking-widest mb-2 flex items-center gap-2">
                                     <Zap className="w-3.5 h-3.5" /> AI Analysis

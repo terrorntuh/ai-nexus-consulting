@@ -92,6 +92,8 @@ export function ContactForm() {
             className="mt-4 h-12 rounded-md border-white/12 bg-white/8 text-white placeholder:text-white/36"
           />
           <textarea
+            maxLength={4000}
+            aria-label="Project details"
             placeholder="Tell us about the website, app, lead flow, consulting, or workflow you need. *"
             disabled={status === 'sending'}
             name="message"
@@ -102,6 +104,7 @@ export function ContactForm() {
             className="mt-4 w-full resize-none rounded-md border border-white/12 bg-white/8 px-3 py-3 text-sm text-white outline-none transition-colors placeholder:text-white/36 focus:border-coral"
           />
 
+          <p className="mt-3 text-sm text-white/80">We save your enquiry and may use Google AI to help draft a reply for human review. Leave out confidential information.</p>
           <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-center">
             <Button
               type="submit"

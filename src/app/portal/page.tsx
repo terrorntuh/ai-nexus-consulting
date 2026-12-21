@@ -1,3 +1,4 @@
+import { PortalPassword } from '@/components/PortalPassword';
 import React from 'react';
 import Link from 'next/link';
 import { createClient } from '@/utils/supabase/server';
@@ -59,10 +60,10 @@ export default async function PortalDashboard() {
                             )}
                         </div>
                         <h1 className="text-4xl font-bold tracking-tight text-white mt-4" style={{ fontFamily: 'var(--font-heading)' }}>
-                            Welcome back, {clientProfile?.company_name || 'Enterprise Client'}
+                            Welcome back, {clientProfile?.company_name || user.email}
                         </h1>
                         <p className="text-white/50 max-w-2xl text-lg">
-                            Access your bespoke AI roadmaps, compliance documentation, and deployed architecture blueprints.
+                            Review your documents or set a password for your next visit.
                         </p>
                     </div>
 
@@ -76,6 +77,7 @@ export default async function PortalDashboard() {
                                 <p className="text-sm font-medium text-white capitalize">{clientProfile?.setup_status || 'Pending Setup'}</p>
                             </div>
                         </div>
+                        <PortalPassword />
                         <form action="/auth/logout" method="post" className="w-full">
                             <button type="submit" className="w-full py-2.5 text-xs text-white/40 hover:text-white bg-white/5 hover:bg-white/10 hover:border-white/10 rounded-lg border border-white/5 transition-all uppercase tracking-widest font-bold flex justify-center items-center gap-2">
                                 Disconnect Session
@@ -113,7 +115,7 @@ export default async function PortalDashboard() {
                                                 <FileText className="w-6 h-6 text-gold" />
                                             </div>
                                             <Badge variant="outline" className="text-[10px] text-white/50 border-white/10 uppercase">
-                                                {doc.file_type.split('/')[1] || 'FILE'}
+                                                {doc.file_type?.split('/')[1] || 'FILE'}
                                             </Badge>
                                         </div>
                                         <div>

@@ -8,7 +8,7 @@ export async function POST(request: Request) {
     const password = String(formData.get('password'));
     const supabase = await createClient();
 
-    const { error } = await supabase.auth.signInWithPassword({
+    const { data, error } = await supabase.auth.signInWithPassword({
         email,
         password,
     });
@@ -19,7 +19,8 @@ export async function POST(request: Request) {
         });
     }
 
-    return NextResponse.redirect(`${requestUrl.origin}/portal`, {
+    const path = data.user?.app_metadata?.ai_nexus_admin === true ? '/admin' : '/portal';
+    return NextResponse.redirect(new URL(path, requestUrl), {
         status: 303,
     });
 }
