@@ -1,4 +1,4 @@
-import { Mail, MapPin, ShieldCheck } from 'lucide-react';
+import { ExternalLink, Mail, MapPin, ShieldCheck } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
 import { ContactForm } from '@/components/ContactForm';
 
@@ -49,6 +49,10 @@ export function Footer() {
               <a href="mailto:sales@ainexusconsulting.co.za" className="flex items-center gap-2 hover:text-ink">
                 <Mail className="h-4 w-4 text-coral" />
                 sales@ainexusconsulting.co.za
+              </a>
+              <a href="https://www.linkedin.com/company/ai-nexus-consulting-za/" className="flex items-center gap-2 hover:text-ink">
+                <ExternalLink aria-hidden="true" className="h-4 w-4 text-coral" />
+                Follow us on LinkedIn
               </a>
               <span className="flex items-center gap-2 text-mint">
                 <ShieldCheck className="h-4 w-4" />
