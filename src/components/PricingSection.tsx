@@ -57,19 +57,19 @@ export function PricingSection() {
   return (
     <section id="pricing" className="section-shell bg-stone">
       <div className="section-heading">
-        <p>Commercial offer</p>
-        <h2>Start at R3,500. Add apps and consulting when the business is ready.</h2>
+        <p>Pricing</p>
+        <h2>Choose your starting point.</h2>
       </div>
 
       <div className="grid max-w-7xl gap-5 lg:grid-cols-3">
         {tiers.map((tier, index) => (
           <motion.article
             key={tier.name}
-            initial={{ opacity: 0, y: 18 }}
+            initial={false}
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: index * 0.08 }}
             viewport={{ once: true }}
-            className={`flex min-h-[520px] flex-col rounded-md border p-7 ${
+            className={`flex min-h-[520px] flex-col rounded-2xl border p-5 sm:p-7 ${
               tier.highlighted
                 ? 'border-ink bg-ink text-white shadow-2xl shadow-ink/15'
                 : 'border-ink/12 bg-paper text-ink'

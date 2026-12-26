@@ -4,9 +4,9 @@ import { ContactForm } from '@/components/ContactForm';
 
 const links = [
   { label: 'Services', href: '/#services' },
-  { label: 'Approach', href: '/#approach' },
-  { label: 'Process', href: '/#process' },
+  { label: 'Try a demo', href: '/#approach' },
   { label: 'Pricing', href: '/#pricing' },
+  { label: 'Client login', href: '/portal/login' },
   { label: 'Insights', href: '/insights' },
 ];
 

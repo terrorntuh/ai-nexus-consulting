@@ -42,7 +42,7 @@ export function ContactForm() {
 
   return (
     <div id="contact" className="bg-ink text-white">
-      <div className="mx-auto grid max-w-7xl gap-10 px-6 py-20 lg:grid-cols-[0.9fr_1.1fr]">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-6 py-20 lg:grid-cols-[0.9fr_1.1fr]">
         <div>
           <p className="text-xs font-black uppercase tracking-[0.18em] text-coral">Start here</p>
           <h2 className="mt-4 max-w-xl text-4xl font-semibold leading-none md:text-6xl">
@@ -63,48 +63,56 @@ export function ContactForm() {
 
         <form onChange={() => setStatus('idle')} onSubmit={handleSubmit} className="rounded-md border border-white/12 bg-white/[0.055] p-5 md:p-7">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Input
-              placeholder="Name *"
+            <label className="nx-field" htmlFor="project-name">Name *
+              <Input
+              placeholder="Your full name"
               disabled={status === 'sending'}
-              name="name"
+              id="project-name" autoComplete="name" name="name"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              className="h-12 rounded-md border-white/12 bg-white/8 text-white placeholder:text-white/36"
+              className="h-12 rounded-md border-white/45 bg-white/8 text-white placeholder:text-white/65"
               required
             />
-            <Input
+            </label>
+            <label className="nx-field" htmlFor="project-email">Email *
+              <Input
               type="email"
-              placeholder="Email *"
+              placeholder="you@company.co.za"
               disabled={status === 'sending'}
-              name="email"
+              id="project-email" autoComplete="email" name="email"
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
-              className="h-12 rounded-md border-white/12 bg-white/8 text-white placeholder:text-white/36"
+              className="h-12 rounded-md border-white/45 bg-white/8 text-white placeholder:text-white/65"
               required
             />
+            </label>
           </div>
-          <Input
-            placeholder="Company"
+          <label className="nx-field" htmlFor="project-company">Company (optional)
+              <Input
+            placeholder="Business name"
             disabled={status === 'sending'}
-            name="company"
+            id="project-company" autoComplete="organization" name="company"
             value={form.company}
             onChange={(e) => setForm({ ...form, company: e.target.value })}
-            className="mt-4 h-12 rounded-md border-white/12 bg-white/8 text-white placeholder:text-white/36"
+            className="h-12 rounded-md border-white/45 bg-white/8 text-white placeholder:text-white/65"
           />
-          <textarea
+            </label>
+          <label className="nx-field" htmlFor="project-message">Project details *
+              <textarea
             maxLength={4000}
-            aria-label="Project details"
-            placeholder="Tell us about the website, app, lead flow, consulting, or workflow you need. *"
+            aria-describedby="project-note"
+            placeholder="For example, I need a website where customers can request a quote."
             disabled={status === 'sending'}
-            name="message"
+            id="project-message" name="message"
             value={form.message}
             onChange={(e) => setForm({ ...form, message: e.target.value })}
-            rows={6}
+            rows={4}
             required
-            className="mt-4 w-full resize-none rounded-md border border-white/12 bg-white/8 px-3 py-3 text-sm text-white outline-none transition-colors placeholder:text-white/36 focus:border-coral"
+            className="w-full resize-y rounded-md border border-white/45 bg-white/8 px-3 py-3 text-sm text-white outline-none transition-colors placeholder:text-white/65 focus:border-coral"
           />
+            </label>
 
-          <p className="mt-3 text-sm text-white/80">We save your enquiry and may use Google AI to help draft a reply for human review. Leave out confidential information.</p>
+          <p id="project-note" className="mt-3 text-sm text-white/80">We save your enquiry and may use Google AI to help draft a reply for human review. Leave out confidential information.</p>
           <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-center">
             <Button
               type="submit"

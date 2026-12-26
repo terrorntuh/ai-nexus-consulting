@@ -9,10 +9,8 @@ import { createClient } from '@/utils/supabase/client';
 
 const navLinks = [
   { label: 'Services', href: '/#services' },
-  { label: 'Approach', href: '/#approach' },
-  { label: 'Process', href: '/#process' },
+  { label: 'Try a demo', href: '/#approach' },
   { label: 'Pricing', href: '/#pricing' },
-  { label: 'Insights', href: '/insights' },
 ];
 
 export function Navbar() {
@@ -46,6 +44,24 @@ export function Navbar() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const close = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileOpen(false);
+        document.querySelector<HTMLButtonElement>('#nx-toggle')?.focus();
+      }
+    };
+    const large = window.matchMedia('(min-width: 1024px)');
+    const reset = () => setMobileOpen(false);
+    large.addEventListener('change', reset);
+    window.addEventListener('keydown', close);
+    return () => {
+      large.removeEventListener('change', reset);
+      window.removeEventListener('keydown', close);
+    };
+  }, [mobileOpen]);
+
   return (
     <>
       <nav
@@ -56,11 +72,11 @@ export function Navbar() {
         }`}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6">
-          <Link href="/" className="flex items-center text-ink" aria-label="AI Nexus Consulting home">
+          <Link href="/" onClick={() => setMobileOpen(false)} className="flex items-center text-ink" aria-label="AI Nexus Consulting home">
             <BrandLogo className="brand-logo-nav" />
           </Link>
 
-          <div className="hidden items-center gap-1 md:flex">
+          <div className="hidden items-center gap-1 lg:flex">
             {navLinks.map((link) => (
               <a
                 key={link.href}
@@ -72,25 +88,21 @@ export function Navbar() {
             ))}
           </div>
 
-          <div className="hidden items-center gap-3 md:flex">
-            <Link
-              href={user ? '/portal' : '/portal/login'}
-              className="text-sm font-bold text-ink/62 transition-colors hover:text-ink"
-            >
-              {user ? 'Portal' : 'Client login'}
-            </Link>
+          <div className="hidden items-center gap-3 lg:flex">
+             {!!user && <Link href="/portal" onClick={() => setMobileOpen(false)} className="p-3 font-bold text-ink">My portal</Link>}
             <Link
               href="/#contact"
-              className="rounded-md bg-ink px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-blueprint"
+              className="rounded-md bg-ink px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-blueprint"
             >
-              Start project
+              Start a project
             </Link>
           </div>
 
           <button
-            type="button"
-            className="rounded-md p-2 text-ink md:hidden"
+            type="button" id="nx-toggle"
+            className="rounded-md p-3 text-ink lg:hidden"
             onClick={() => setMobileOpen((open) => !open)}
+            aria-expanded={mobileOpen}
             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -104,7 +116,8 @@ export function Navbar() {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className="fixed inset-0 z-40 bg-paper/96 px-6 pt-24 backdrop-blur-xl md:hidden"
+            onBlur={(event) => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget) && event.relatedTarget.id !== "nx-toggle") setMobileOpen(false); }}
+            className="fixed inset-0 z-40 overflow-y-auto bg-paper px-6 pb-8 pt-24 backdrop-blur-xl lg:hidden"
           >
             <div className="flex flex-col gap-2">
               {navLinks.map((link) => (
@@ -117,13 +130,7 @@ export function Navbar() {
                   {link.label}
                 </a>
               ))}
-              <Link
-                href={user ? '/portal' : '/portal/login'}
-                onClick={() => setMobileOpen(false)}
-                className="border-b border-ink/10 py-4 text-2xl font-semibold text-ink"
-              >
-                {user ? 'Portal' : 'Client login'}
-              </Link>
+               {!!user && <Link href="/portal" onClick={() => setMobileOpen(false)} className="p-3 font-bold text-ink">My portal</Link>}
               <Link
                 href="/#contact"
                 onClick={() => setMobileOpen(false)}

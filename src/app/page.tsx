@@ -4,333 +4,72 @@ import { AskNex } from '@/components/AskNex';
 import { Footer } from '@/components/Footer';
 import { Navbar } from '@/components/Navbar';
 import { PricingSection } from '@/components/PricingSection';
-import { Button } from '@/components/ui/button';
-import {
-  ArrowRight,
-  BadgeCheck,
-  CheckCircle2,
-  DatabaseZap,
-  FileText,
-  Handshake,
-  Lightbulb,
-  LockKeyhole,
-  MessageSquareText,
-  Play,
-  SearchCheck,
-  ShieldCheck,
-  Sparkles,
-  Users,
-  Workflow,
-} from 'lucide-react';
+import Image from 'next/image';
+import { ArrowRight, ArrowDown, CalendarCheck, Globe, Workflow, ChartColumn } from 'lucide-react';
+import { useState } from 'react';
 
-const proof = [
-  { value: 'R3,500', label: 'Starter websites for businesses that need a credible online base' },
-  { value: 'Apps', label: 'Client portals, internal tools, and lead systems when the website needs more' },
-  { value: 'Consulting', label: 'Practical AI and digital systems advice before expensive automation' },
-];
-
-const operatingPrinciples = [
-  'Human approval before client-facing action',
-  'Limit access to the data each workflow needs',
-  'Plain-English handover for the team using it',
-  'Record decisions and review states for accountability',
-];
-
-const useCases = [
-  {
-    icon: SearchCheck,
-    title: 'Business Website',
-    description:
-      'A clean, mobile-friendly website with clear services, contact routing, analytics, and room to grow.',
-    result: 'A credible front door before selling heavier systems.',
-  },
-  {
-    icon: Workflow,
-    title: 'Custom Web App',
-    description:
-      'Builds portals, quote tools, booking flows, dashboards, or internal trackers when a normal website is not enough.',
-    result: 'A useful app your team or clients can actually log into.',
-  },
-  {
-    icon: MessageSquareText,
-    title: 'Lead Capture System',
-    description:
-      'Turns website enquiries into organized leads, email alerts, quote requests, and follow-up prompts your team can act on.',
-    result: 'Fewer missed enquiries and a cleaner sales follow-up rhythm.',
-  },
-  {
-    icon: FileText,
-    title: 'Ops Workflow Pilot',
-    description:
-      'Adds one practical workflow behind the site: intake, document collection, client reminders, or reporting drafts.',
-    result: 'A small working system before committing to bigger AI spend.',
-  },
-  {
-    icon: DatabaseZap,
-    title: 'Data Cleanup & Reporting',
-    description:
-      'Finds duplicates, broken fields, risky personal information, and missing records before migration, reporting, or automation work.',
-    result: 'Clean inputs before expensive system decisions.',
-  },
-  {
-    icon: Lightbulb,
-    title: 'AI & Digital Consulting',
-    description:
-      'Maps messy workflows, reviews tools, spots POPIA and data risks, and turns ideas into a practical build plan.',
-    result: 'Clarity before committing budget, tools, or team time.',
-  },
-];
-
-const buildPath = [
-  {
-    step: '01',
-    title: 'Launch the credible front door',
-    copy: 'We clarify the offer, build the website, connect the domain, and make it easy for prospects to contact you.',
-  },
-  {
-    step: '02',
-    title: 'Capture leads properly',
-    copy: 'We route enquiries into email, sheets, CRM, or a simple dashboard so follow-up becomes visible and repeatable.',
-  },
-  {
-    step: '03',
-    title: 'Add the first app or workflow',
-    copy: 'Once the intake is clear, we add one useful portal, dashboard, reminder flow, document collection process, or reporting tool.',
-  },
-  {
-    step: '04',
-    title: 'Consult, tune, then automate',
-    copy: 'We track leads, response time, admin hours, and adoption before adding heavier AI automation or retainers.',
-  },
-];
-
-const industries = [
-  'Professional services',
-  'Clinics and practices',
-  'Real estate teams',
-  'Insurance brokers',
-  'Training providers',
-  'Logistics operators',
+const choices = [
+  { icon: Globe, title: 'I need a website', text: 'Show your services, prices and areas covered. Give customers a clear way to ask for a quote.' },
+  { icon: Workflow, title: 'I need to track enquiries', text: 'Collect job details in one place, route requests and review AI-assisted draft replies before sending.' },
+  { icon: ChartColumn, title: 'I need a custom tool', text: 'Connect booking calendars, build a client portal or turn scattered spreadsheets into a dashboard.' },
 ];
 
 export default function Home() {
+  const [crew, setCrew] = useState(true);
+  const [slot, setSlot] = useState('10:00');
+  const conflict = crew && slot === '10:00';
   return (
     <main className="min-h-screen overflow-x-hidden bg-background text-foreground">
       <Navbar />
-
-      <section className="relative min-h-[92vh] overflow-hidden pt-28">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_12%_18%,rgba(42,92,255,0.16),transparent_24%),radial-gradient(circle_at_86%_10%,rgba(255,106,61,0.16),transparent_22%),linear-gradient(180deg,#f7f5ef_0%,#ffffff_72%)]" />
-        <div className="absolute bottom-0 left-0 right-0 h-px bg-ink/10" />
-
-        <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-6 pb-20 pt-10 lg:grid-cols-[1.02fr_0.98fr] lg:pb-24">
-          <div className="hero-mobile-bound min-w-0 max-w-3xl">
-            <h1 className="max-w-4xl text-[2.6rem] font-semibold leading-[1.02] tracking-normal text-ink md:text-6xl lg:text-[4.8rem] xl:text-[5.35rem]">
-              Websites, apps and AI systems that actually work.
-            </h1>
-            <p className="mt-7 max-w-2xl text-lg leading-8 text-ink/68 md:text-xl">
-              We build websites for South African businesses from R3,500. Need more than a site?
-              We can route quote requests to your team, build a client portal or use AI to
-              draft replies for you to approve.
-            </p>
-
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-              <Button asChild size="lg" className="h-13 rounded-md bg-ink px-6 text-white hover:bg-ink/90">
-                <a href="#contact">
-                  Start a project
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </a>
-              </Button>
-              <Button
-                asChild
-                size="lg"
-                variant="outline"
-                className="h-13 rounded-md border-ink/15 bg-white/60 px-6 text-ink hover:bg-white"
-              >
-                <a href="#approach">
-                  <Play className="mr-2 h-4 w-4" />
-                  See the approach
-                </a>
-              </Button>
-            </div>
-
-            <div className="mt-12 grid gap-4 border-y border-ink/10 py-6 sm:grid-cols-3">
-              {proof.map((item) => (
-                <div key={item.value}>
-                  <div className="text-2xl font-semibold text-ink">{item.value}</div>
-                  <p className="mt-2 text-sm leading-5 text-ink/58">{item.label}</p>
-                </div>
-              ))}
-            </div>
+      <section className="nx-hero" aria-labelledby="hero-title">
+        <div>
+          <p className="nx-location">Johannesburg, South Africa</p>
+          <h1 id="hero-title">Websites that <em>get to work.</em></h1>
+          <p className="nx-intro">Give customers a simple way to request a quote, book a service or track a job. We build websites, custom apps and AI tools for South African businesses.</p>
+          <div className="nx-actions">
+            <a href="#contact">Start a project <ArrowRight size={19} aria-hidden="true" /></a>
+            <a href="#pricing">See pricing <ArrowDown size={17} aria-hidden="true" /></a>
           </div>
-
-          <div className="ai-console-wrap relative min-w-0 max-w-full">
-            <div className="ai-console">
-              <div className="console-topbar">
-                <span />
-                <span />
-                <span />
-                <p>Workflow Control Room concept</p>
-              </div>
-
-              <div className="console-grid">
-                <div className="console-main">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="console-label">Illustrative workflow</p>
-                      <h2>Client intake triage</h2>
-                    </div>
-                    <div className="status-pill">
-                      <span />
-                      Human review
-                    </div>
-                  </div>
-
-                  <div className="decision-flow" aria-hidden="true">
-                    <div>
-                      <FileText className="h-5 w-5" />
-                      Draft
-                    </div>
-                    <div>
-                      <ShieldCheck className="h-5 w-5" />
-                      Check
-                    </div>
-                    <div>
-                      <Users className="h-5 w-5" />
-                      Approve
-                    </div>
-                    <div>
-                      <Workflow className="h-5 w-5" />
-                      Send
-                    </div>
-                  </div>
-
-                  <div className="review-panel">
-                    <p className="console-label">Recommended action</p>
-                    <p>
-                      Route the lead to a discovery call. Ask for current CRM, weekly
-                      report format, and POPIA consent process before proposing automation.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="console-side">
-                  <div>
-                    <p className="console-label">Review step</p>
-                    <strong>Human check</strong>
-                    <span>Confirm the next action before replying</span>
-                  </div>
-                  <div>
-                    <p className="console-label">Evidence status</p>
-                    <strong>Concept</strong>
-                    <span>Static example, not a measured client result</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="principles-panel">
-              {operatingPrinciples.map((item) => (
-                <div key={item}>
-                  <CheckCircle2 className="h-4 w-4" />
-                  <span>{item}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+          <p className="nx-price">Starter websites from <strong>R3,500</strong> once-off</p>
         </div>
+        <Image src="/nex-studio.webp" width={1402} height={1122} unoptimized priority alt="NEX, our robot mascot, checking off a task at a laptop" />
       </section>
+
 
       <section id="services" className="section-shell bg-white">
         <div className="section-heading">
-          <p>Where this is viable right now</p>
-          <h2>Start with the website. Grow into apps, consulting, and workflow systems.</h2>
-          <span>
-            AI Nexus Consulting is a Johannesburg-based AI consulting and web development company
-            helping South African service businesses launch credible digital systems.
-          </span>
+          <p>Services</p>
+          <h2>What brings you here?</h2>
         </div>
-
-        <div className="case-grid">
-          {useCases.map((item) => (
-            <article key={item.title} className="case-card">
-              <item.icon className="h-6 w-6 text-blueprint" />
-              <h3>{item.title}</h3>
-              <p>{item.description}</p>
-              <strong>{item.result}</strong>
-            </article>
-          ))}
+        <div id="fit" className="case-grid">
+          {choices.map(item => <article key={item.title} className="case-card">
+            <item.icon className="text-blueprint" aria-hidden="true" />
+            <h3>{item.title}</h3><p>{item.text}</p>
+          </article>)}
         </div>
       </section>
-
-      <section id="approach" className="section-shell bg-stone">
-        <div className="grid items-start gap-12 lg:grid-cols-[0.9fr_1.1fr]">
-          <div className="section-heading mx-0 max-w-xl text-left">
-            <p>The pitch, sharper</p>
-            <h2>What happens after a customer clicks “Get a quote”?</h2>
-            <span>
-              Many teams first need a credible website, clear offers, and working lead capture. When
-              the business is ready, AI Nexus can add portals, dashboards, workflow automation, and
-              practical AI consulting behind the scenes.
-            </span>
+      <section id="approach" className="section-shell bg-ink text-white">
+        <div className="grid items-center gap-8 lg:grid-cols-2">
+          <div id="process" className="section-heading !m-0 !text-left">
+            <p>Try a demo</p>
+            <h2>The studio is free. Is the camera operator?</h2>
+            <span className="!text-white/85">A room and a camera operator have separate diaries. Change the time or the crew to see how one booking form can check both.</span>
           </div>
-
-          <div className="operating-desk">
-            <div className="desk-row">
-              <Handshake className="h-5 w-5" />
-              <div>
-                <h3>Website first</h3>
-                <p>Give the business a clear place to send prospects, explain services, and collect enquiries.</p>
-              </div>
-            </div>
-            <div className="desk-row">
-              <LockKeyhole className="h-5 w-5" />
-              <div>
-                <h3>Lead capture next</h3>
-                <p>Route forms, quote requests, and email alerts so no enquiry disappears into a messy inbox.</p>
-              </div>
-            </div>
-            <div className="desk-row">
-              <BadgeCheck className="h-5 w-5" />
-              <div>
-                <h3>Systems when ready</h3>
-                <p>Add apps, workflow automation, and AI only where the process is clear and worth the extra spend.</p>
-              </div>
-            </div>
+          <div className="rounded-2xl bg-paper p-5 text-ink sm:p-8">
+            <h3 className="flex items-center gap-3 text-xl font-bold"><CalendarCheck aria-hidden="true"/>Studio hire</h3>
+            <p className="my-3 text-sm">Fictional example · One-hour sessions · SAST</p>
+            <fieldset><legend className="mb-2 font-semibold">Start time</legend>
+              <div className="flex gap-2">{['10:00','11:00'].map(time=>
+                <button key={time} type="button" aria-pressed={slot===time} onClick={()=>setSlot(time)} className="min-h-12 flex-1 rounded-lg border border-ink/50 font-bold aria-pressed:bg-ink aria-pressed:text-white">{time}</button>)}</div>
+            </fieldset>
+            <label className="my-2 flex min-h-12 items-center gap-3"><input type="checkbox" className="size-5 accent-blueprint" checked={crew} onChange={e=>setCrew(e.target.checked)}/>Include camera operator</label>
+            <output aria-live="polite" className={'block rounded-lg p-4 font-semibold '+(conflict?'bg-orange-100':'bg-emerald-100')}>
+              {conflict?'Room free, operator busy. Both are free at 11:00.':(crew?'Room and operator':'Room only')+' available at '+slot+'.'}
+            </output>
+            <p className="mt-3 text-sm">Demo only. Nothing is reserved.</p>
           </div>
         </div>
       </section>
-
-      <section id="process" className="section-shell bg-ink text-white">
-        <div className="section-heading text-white">
-          <p>How we build</p>
-          <h2>How we take your project from idea to launch.</h2>
-        </div>
-
-        <div className="path-grid">
-          {buildPath.map((item) => (
-            <article key={item.step} className="path-card">
-              <span>{item.step}</span>
-              <h3>{item.title}</h3>
-              <p>{item.copy}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section id="fit" className="section-shell bg-white">
-        <div className="fit-band">
-          <div>
-            <Sparkles className="h-7 w-7 text-coral" />
-            <h2>Built for business owners who handle their own enquiries.</h2>
-          </div>
-          <div className="industry-list">
-            {industries.map((industry) => (
-              <span key={industry}>{industry}</span>
-            ))}
-          </div>
-        </div>
-      </section>
-
       <PricingSection />
       <AskNex />
       <Footer />

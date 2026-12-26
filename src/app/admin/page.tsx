@@ -7,17 +7,12 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
-    TrendingUp,
     Users,
-    ShieldAlert,
     Zap,
-    HeartHandshake,
     ArrowLeft,
     RefreshCw,
     Mail,
     Building2,
-    ClipboardList,
-    CheckCircle2,
     Save
 } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -26,11 +21,11 @@ import { fetchClients, createPortalClient, uploadClientDocument } from './action
 
 // ─── Types ─── //
 interface Metrics {
-    totalTokens: number;
-    apiSpend: number;
     leadCount: number;
-    rateLimitHits: number;
-    hourlyTokens: number[];
+    website: number;
+    markedNew: number;
+    older: number;
+    week: number;
     recentLeads: Array<{
         id: string;
         name: string;
@@ -53,20 +48,8 @@ interface PortalClient {
     created_at: string;
 }
 
-// ─── Format helpers ─── //
-function formatTokens(n: number): string {
-    if (n === undefined || n === null) return '0';
-    if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
-    if (n >= 1_000) return `${(n / 1_000).toFixed(1)}K`;
-    return n.toString();
-}
-
 function getScoreBadge(score: number | null) {
-    if (score === null) return <Badge variant="outline" className="border-white/10 text-white/30 text-[10px]">Analyzing...</Badge>;
-    if (score >= 90) return <Badge variant="outline" className="border-emerald/20 bg-emerald/10 text-emerald text-[10px]">Hot lead</Badge>;
-    if (score >= 70) return <Badge variant="outline" className="border-gold/20 bg-gold/10 text-gold text-[10px]">Warm lead</Badge>;
-    if (score >= 40) return <Badge variant="outline" className="border-blue-400/20 bg-blue-400/10 text-blue-400 text-[10px]">Curious</Badge>;
-    return <Badge variant="outline" className="border-red-400/20 bg-red-400/10 text-red-400 text-[10px]">Cold</Badge>;
+    return score === null ? null : <Badge variant="outline" className="text-xs text-white/80 border-white/30">AI score {score}</Badge>;
 }
 
 // ─── Dashboard ─── //
@@ -76,6 +59,7 @@ function Dashboard() {
     const [selectedLead, setSelectedLead] = useState<Metrics['recentLeads'][0] | null>(null);
 
     // ─── Metrics Fetching ─── //
+    const [view, setView] = useState('new');
     const [page, setPage] = useState(0);
     const [problem, setProblem] = useState(false);
     const latest = React.useRef(0);
@@ -83,7 +67,7 @@ function Dashboard() {
         const current = ++latest.current;
         setLoading(true);
         try {
-            const res = await fetch(`/api/admin/metrics?page=${page}`, { cache: 'no-store' });
+            const res = await fetch(`/api/admin/metrics?page=${page}&view=${view}`, { cache: 'no-store' });
             if (!res.ok) throw new Error('Failed to fetch');
 
             const data = await res.json();
@@ -100,7 +84,7 @@ function Dashboard() {
             setSelectedLead(null);
         }
         setLoading(false);
-    }, [page]);
+    }, [page, view]);
 
     useEffect(() => {
         fetchMetrics();
@@ -109,72 +93,12 @@ function Dashboard() {
     }, [fetchMetrics]);
 
     // ─── Stats Config ─── //
-    const recentLeads = metrics?.recentLeads ?? [];
-    const warmRecentLeads = recentLeads.filter((lead) => (lead.score ?? 0) >= 70).length;
-    const newReviewItems = recentLeads.filter((lead) => lead.status === 'new').length;
-
-    const stats = [
-        {
-            label: "Lead intelligence",
-            value: metrics ? formatTokens(metrics.totalTokens) : '—',
-            icon: Users,
-            color: "text-pink",
-        },
-        {
-            label: "Human review queue",
-            value: metrics ? `$${metrics.apiSpend.toFixed(2)}` : '—',
-            icon: HeartHandshake,
-            color: "text-gold",
-        },
-        {
-            label: "Review workload",
-            value: metrics ? metrics.leadCount.toString() : '—',
-            icon: Zap,
-            color: "text-emerald",
-        },
-        {
-            label: "Guarded events",
-            value: metrics ? metrics.rateLimitHits.toString() : '—',
-            icon: ShieldAlert,
-            color: "text-red-500",
-        },
-    ].map((stat) => {
-        if (stat.label === "Lead intelligence") {
-            return {
-                ...stat,
-                value: metrics ? metrics.leadCount.toString() : '---',
-                detail: `${warmRecentLeads} warm or hot in recent signals`,
-            };
-        }
-
-        if (stat.label === "Human review queue") {
-            return {
-                ...stat,
-                value: metrics ? newReviewItems.toString() : '---',
-                detail: "AI drafts stay approval-first",
-            };
-        }
-
-        if (stat.label === "Review workload") {
-            return {
-                ...stat,
-                value: metrics ? formatTokens(metrics.totalTokens) : '---',
-                detail: "Measured assistance work behind reviews",
-            };
-        }
-
-        return {
-            ...stat,
-            value: metrics ? metrics.rateLimitHits.toString() : '---',
-            detail: "Rate limits and abuse signals",
-        };
-    });
-
-    const hourlyTokens = metrics?.hourlyTokens || Array(24).fill(0);
-    const maxToken = Math.max(...hourlyTokens, 1);
-    const chartData = hourlyTokens.map(t => (t / maxToken) * 100);
-    const hours = Array.from({ length: 24 }, (_, i) => `${i.toString().padStart(2, '0')}:00`);
-
+    const filters = [
+        ['new', 'Marked new', metrics?.markedNew],
+        ['older', 'New for 24h+', metrics?.older],
+        ['week', 'Last 7 days', metrics?.week],
+        ['website', 'All website', metrics?.website],
+    ] as const;
     const [activeTab, setActiveTab] = useState('overview');
     const [clients, setClients] = useState<PortalClient[]>([]);
     const [newClientName, setNewClientName] = useState('');
@@ -234,25 +158,25 @@ function Dashboard() {
     };
 
     return (
-        <div className="min-h-screen bg-charcoal text-white p-6 md:p-8 pt-8">
+        <div className="nx-admin min-h-screen bg-charcoal text-white p-4 md:p-8 pt-8">
             <div className="max-w-7xl mx-auto space-y-8">
                 {/* Header */}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="flex items-center gap-4">
-                        <Link href="/" className="p-2 glass rounded-lg text-white/40 hover:text-gold transition-colors">
+                        <Link href="/" aria-label="Back to homepage" className="p-3 glass rounded-lg text-white/70 hover:text-gold transition-colors">
                             <ArrowLeft className="w-4 h-4" />
                         </Link>
                         <div>
                             <p className="text-[10px] font-black uppercase tracking-[0.18em] text-gold/70">AI Nexus operations</p>
                             <h1 className="mt-1 text-2xl font-bold tracking-tight" style={{ fontFamily: 'var(--font-heading)' }}>
-                                Command Desk <span className="text-white/20 text-lg">pilot</span>
+                                Enquiry desk
                             </h1>
-                            <p className="mt-1 text-white/45 text-xs">
-                                {metrics ? 'Live Supabase signals for outreach, client portal, and delivery.' : 'Connecting to database...'}
+                            <p className="mt-1 text-white/70 text-xs">
+                                {metrics ? 'Website requests and client documents.' : 'Loading data…'}
                             </p>
                         </div>
                     </div>
-                    <div className="flex gap-2 items-center">
+                    <div className="flex flex-wrap gap-2 items-center">
                         <Button
                             variant="outline"
                             size="sm"
@@ -263,187 +187,39 @@ function Dashboard() {
                             <RefreshCw className={`w-3.5 h-3.5 mr-2 ${loading ? 'animate-spin' : ''}`} />
                             Refresh
                         </Button>
-                        <Badge variant="outline" className="border-emerald/20 text-emerald bg-emerald/5 text-[10px]">Supabase live</Badge>
-                        <Badge variant="outline" className="border-gold/20 text-gold bg-gold/5 text-[10px]">Human approved</Badge>
-                        <Badge variant="outline" className="border-pink/20 text-pink bg-pink/5 text-[10px]">POPIA aware</Badge>
+                        <Badge variant="outline" className="border-emerald/20 text-emerald bg-emerald/5 text-[10px]">{problem ? 'Data unavailable' : loading ? 'Refreshing' : 'Data loaded'}</Badge>
+
+
                     </div>
                 </div>
 
                 <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
                     <TabsList className="glass !bg-white/5 border-white/5 mb-8 h-auto p-1">
                         <TabsTrigger value="overview" className="data-[state=active]:!bg-gold data-[state=active]:!text-charcoal !text-white/60 hover:!text-white">
-                            Operating Desk
+                            Enquiries
                         </TabsTrigger>
                         <TabsTrigger value="clients" className="data-[state=active]:!bg-gold data-[state=active]:!text-charcoal !text-white/60 hover:!text-white">
-                            Client Portal
+                            Client files
                         </TabsTrigger>
                     </TabsList>
 
                     <TabsContent value="overview" className="space-y-8 outline-none">
-                        {/* Stats Grid */}
-                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-                            {stats.map((stat, i) => (
-                                <motion.div
-                                    key={i}
-                                    initial={{ opacity: 0, y: 20 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ delay: i * 0.1 }}
-                                >
-                                    <Card className="glass border-white/5">
-                                        <CardContent className="pt-6">
-                                            <div className="flex items-center justify-between">
-                                                <div className={`p-2 rounded-xl bg-white/5 ${stat.color}`}>
-                                                    <stat.icon className="w-4 h-4 md:w-5 md:h-5" />
-                                                </div>
-                                            </div>
-                                            <div className="mt-4">
-                                                <div className="text-2xl font-bold tracking-tight" style={{ fontFamily: 'var(--font-heading)' }}>{stat.value}</div>
-                                                <div className="text-[10px] text-white/30 uppercase tracking-widest font-medium mt-1">{stat.label}</div>
-                                                <p className="mt-3 text-[11px] leading-5 text-white/45">{stat.detail}</p>
-                                            </div>
-                                        </CardContent>
-                                    </Card>
-                                </motion.div>
-                            ))}
+                        <div>
+                            <h2 className="text-xl font-semibold">Website enquiries</h2>
+                            <p className="my-3 text-sm text-white/75">Select a count to filter the list. New is a saved status. Check sent mail before replying.</p>
+                            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                                {filters.map(([key,label,value]) => (
+                                    <button key={key} aria-pressed={view===key} onClick={()=>{ setPage(0); setView(key); setMetrics(null); setProblem(false); setLoading(true); }} disabled={view===key}
+                                        className="rounded-xl border border-white/25 p-4 text-left aria-pressed:border-gold aria-pressed:bg-gold aria-pressed:text-ink">
+                                        <span className="block text-sm font-semibold">{label}</span>
+                                        <strong className="mt-1 block text-3xl">{value ?? '—'}</strong>
+                                    </button>
+                                ))}
+                            </div>
+                            <button aria-pressed={view==='all'} className="mt-2 min-h-11 text-sm text-gold underline" disabled={view==='all'} onClick={()=>{setView('all');setMetrics(null);setPage(0);setProblem(false);setLoading(true);}}>All sources including tests</button>
                         </div>
-
-                        <div className="grid lg:grid-cols-3 gap-6">
-                            {/* Usage Chart */}
-                            <Card className="lg:col-span-2 glass border-white/5">
-                                <CardHeader>
-                                    <CardTitle className="text-xs font-bold uppercase tracking-widest text-white/40 flex items-center gap-2">
-                                        <TrendingUp className="w-4 h-4" />
-                                        Review workload
-                                    </CardTitle>
-                                    <CardDescription className="text-white/35 text-[11px]">
-                                        Activity from lead scoring, draft preparation, and admin review.
-                                    </CardDescription>
-                                </CardHeader>
-                                <CardContent>
-                                    <div className="h-[280px] flex items-end gap-0.5 pt-4">
-                                        {chartData.map((h, i) => (
-                                            <motion.div
-                                                key={i}
-                                                initial={{ height: 0 }}
-                                                animate={{ height: `${Math.max(h, 2)}%` }}
-                                                transition={{ duration: 0.5, delay: i * 0.02 }}
-                                                className="flex-1 bg-gradient-to-t from-gold/10 to-gold/60 rounded-t-sm relative group cursor-pointer"
-                                            >
-                                                <div className="absolute -top-8 left-1/2 -translate-x-1/2 glass px-2 py-1 rounded text-[9px] text-gold font-bold opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10">
-                                                    {hourlyTokens[i].toLocaleString()} review units
-                                                </div>
-                                            </motion.div>
-                                        ))}
-                                    </div>
-                                    <div className="flex justify-between mt-3">
-                                        {hours.filter((_, i) => i % 6 === 0).map((label) => (
-                                            <span key={label} className="text-[9px] text-white/15 uppercase font-bold">{label}</span>
-                                        ))}
-                                    </div>
-                                </CardContent>
-                            </Card>
-
-                            {/* Human Review Posture */}
-                            <Card className="glass border-gold/10 relative overflow-hidden">
-                                <div className="absolute top-0 right-0 p-4">
-                                    <HeartHandshake className="w-16 h-16 text-gold/[0.03]" />
-                                </div>
-                                <CardHeader>
-                                    <CardTitle className="text-xs font-bold uppercase tracking-widest text-gold flex items-center gap-2">
-                                        Human-in-loop posture
-                                    </CardTitle>
-                                    <CardDescription className="text-white/30 text-[11px]">
-                                        AI scores, drafts, and summarizes. A person still decides what goes out.
-                                    </CardDescription>
-                                </CardHeader>
-                                <CardContent className="space-y-6">
-                                    <div className="text-center py-6">
-                                        <motion.div
-                                            initial={{ scale: 0 }}
-                                            animate={{ scale: 1 }}
-                                            transition={{ type: 'spring', delay: 0.3 }}
-                                            className="text-6xl font-black text-gradient-gold inline-block"
-                                            style={{ fontFamily: 'var(--font-heading)' }}
-                                        >
-                                            Review
-                                        </motion.div>
-                                        <div className="text-[10px] text-white/30 font-bold uppercase mt-2 tracking-widest">Current mode</div>
-                                    </div>
-                                    <div className="space-y-4">
-                                        <div className="space-y-1.5">
-                                            <div className="flex justify-between text-[10px] uppercase font-bold text-white/40">
-                                                <span>Auto-send status</span>
-                                                <span>Off</span>
-                                            </div>
-                                            <div className="h-2 bg-white/5 rounded-full overflow-hidden">
-                                                <motion.div
-                                                    initial={{ width: 0 }}
-                                                    animate={{ width: '100%' }}
-                                                    transition={{ duration: 1, delay: 0.5 }}
-                                                    className="h-full bg-gradient-to-r from-gold to-gold-light rounded-full"
-                                                />
-                                            </div>
-                                        </div>
-                                        <div className="p-3 glass-gold rounded-xl">
-                                            <p className="text-[10px] text-gold/80 font-medium leading-relaxed italic">
-                                                &quot;AI prepares the work; Ntuh approves the client-facing move.&quot;
-                                            </p>
-                                        </div>
-                                    </div>
-                                </CardContent>
-                            </Card>
-
-                            {/* Delivery Board */}
-                            <Card className="glass border-white/5 relative overflow-hidden">
-                                <CardHeader>
-                                    <CardTitle className="text-xs font-bold uppercase tracking-widest text-white/40 flex items-center gap-2">
-                                        <ClipboardList className="w-4 h-4" />
-                                        Delivery board
-                                    </CardTitle>
-                                    <CardDescription className="text-white/30 text-[11px]">
-                                        Keep the business focused on outreach, reviewed work, and client handover.
-                                    </CardDescription>
-                                </CardHeader>
-                                <CardContent className="space-y-3">
-                                    {[
-                                        {
-                                            title: 'Outreach desk',
-                                            value: `${recentLeads.length} recent signals`,
-                                            copy: 'Track replies, bounces, and follow-ups before sending the next batch.',
-                                        },
-                                        {
-                                            title: 'Client workspace',
-                                            value: `${clients.length} active portal${clients.length === 1 ? '' : 's'}`,
-                                            copy: 'Deliver roadmaps, workflow notes, and reviewed files in one secure place.',
-                                        },
-                                        {
-                                            title: 'Approval queue',
-                                            value: `${newReviewItems} new item${newReviewItems === 1 ? '' : 's'}`,
-                                            copy: 'No client-facing action leaves the desk without a human owner.',
-                                        },
-                                    ].map((item) => (
-                                        <div key={item.title} className="p-3 glass rounded-xl border border-white/5">
-                                            <div className="flex items-center justify-between gap-3">
-                                                <div className="text-xs font-bold text-white uppercase tracking-widest flex items-center gap-2">
-                                                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald" />
-                                                    {item.title}
-                                                </div>
-                                                <Badge variant="outline" className="text-[9px] border-gold/15 text-gold bg-gold/5 uppercase">
-                                                    {item.value}
-                                                </Badge>
-                                            </div>
-                                            <p className="mt-2 text-[11px] leading-5 text-white/40">{item.copy}</p>
-                                        </div>
-                                    ))}
-                                    <div className="p-3 glass-gold rounded-xl">
-                                        <p className="text-[10px] text-gold/80 font-medium leading-relaxed">
-                                            Best next move: review replies, log outcomes, then send only the follow-ups that still feel high-fit.
-                                        </p>
-                                    </div>
-                                </CardContent>
-                            </Card>
-                        </div>
-
+                        {loading && !metrics && <p role="status">Loading enquiries…</p>}
+                        {metrics && !metrics.recentLeads.length && <p role="status">No enquiries in this view.</p>}
                         {problem && <p role="alert">Could not load enquiries. Refresh or sign in again.</p>}
                         {metrics && (metrics.leadCount > 10 || page > 0) && (
                             <nav aria-label="Enquiries" className="flex items-center justify-between gap-3 text-sm text-white">
@@ -455,20 +231,27 @@ function Dashboard() {
                         {metrics && metrics.recentLeads.length > 0 && (
                             <Card className="glass border-white/5">
                                 <CardHeader>
-                                    <CardTitle className="text-xs font-bold uppercase tracking-widest text-white/40 flex items-center gap-2">
+                                    <CardTitle className="text-xs font-bold uppercase tracking-widest text-white/70 flex items-center gap-2">
                                         <Users className="w-4 h-4" />
-                                        LeadFlow · Website enquiries
+                                        {filters.find(([key])=>key===view)?.[1] ?? 'All sources including tests'} · {metrics.leadCount}
                                     </CardTitle>
                                 </CardHeader>
                                 <CardContent>
                                     <div className="space-y-3">
                                         {metrics.recentLeads.map((lead, i) => (
                                             <motion.div
-                                                key={i}
+                                                key={lead.id}
                                                 initial={{ opacity: 0, x: -10 }}
                                                 animate={{ opacity: 1, x: 0 }}
                                                 transition={{ delay: i * 0.1 }}
-                                                className="flex items-center justify-between p-3 glass rounded-xl hover:bg-white/5 cursor-pointer transition-colors group"
+                                                className="flex flex-wrap items-center justify-between gap-3 p-3 glass rounded-xl hover:bg-white/5 cursor-pointer transition-colors group"
+                                                role="button" tabIndex={0}
+                                                onKeyDown={(event) => {
+                                                    if (event.key === 'Enter' || event.key === ' ') {
+                                                        event.preventDefault();
+                                                        setSelectedLead(lead);
+                                                    }
+                                                }}
                                                 onClick={() => setSelectedLead(lead)}
                                             >
                                                 <div className="flex items-center gap-3">
@@ -476,11 +259,11 @@ function Dashboard() {
                                                         <Users className="w-4 h-4 text-pink" />
                                                     </div>
                                                     <div>
-                                                        <div className="text-sm font-bold flex items-center gap-2">
+                                                        <div className="text-sm font-bold flex flex-wrap items-center gap-2">
                                                             {lead.name}
                                                             {getScoreBadge(lead.score)}
                                                         </div>
-                                                        <div className="flex items-center gap-2 text-[10px] text-white/30">
+                                                        <div className="flex flex-wrap items-center gap-2 text-xs text-white/80">
                                                             <Mail className="w-3 h-3" />
                                                             {lead.email}
                                                             {lead.company && (
@@ -498,13 +281,13 @@ function Dashboard() {
                                                         className={`text-[10px] ${lead.status === 'new' ? 'border-gold/20 text-gold' :
                                                             lead.status === 'contacted' ? 'border-blue-400/20 text-blue-400' :
                                                                 lead.status === 'qualified' ? 'border-emerald/20 text-emerald' :
-                                                                    'border-white/10 text-white/40'
+                                                                    'border-white/10 text-white/70'
                                                             }`}
                                                     >
                                                         {lead.status}
                                                     </Badge>
-                                                    <span className="text-[10px] text-white/20">
-                                                        {new Date(lead.created_at).toLocaleDateString()}
+                                                    <span className="text-[10px] text-white/70">
+                                                        {new Date(lead.created_at).toLocaleString('en-ZA',{timeZone:'Africa/Johannesburg',dateStyle:'medium',timeStyle:'short'}) + ' SAST'}
                                                     </span>
                                                 </div>
                                             </motion.div>
@@ -523,14 +306,14 @@ function Dashboard() {
                                         <Building2 className="w-5 h-5 text-gold" />
                                         Create client workspace
                                     </CardTitle>
-                                    <CardDescription className="text-white/40">
+                                    <CardDescription className="text-white/70">
                                         Provision a secure Supabase Auth login for a discovery call, pilot, or active AI workflow project.
                                     </CardDescription>
                                 </CardHeader>
                                 <CardContent>
                                     <form onSubmit={handleCreateClient} className="space-y-4">
                                         <div className="space-y-2">
-                                            <label className="text-xs uppercase text-white/50 tracking-wider">Company Name</label>
+                                            <label className="text-xs uppercase text-white/70 tracking-wider">Company Name</label>
                                             <Input
                                                 value={newClientName}
                                                 onChange={e => setNewClientName(e.target.value)}
@@ -539,7 +322,7 @@ function Dashboard() {
                                             />
                                         </div>
                                         <div className="space-y-2">
-                                            <label className="text-xs uppercase text-white/50 tracking-wider">Business Email</label>
+                                            <label className="text-xs uppercase text-white/70 tracking-wider">Business Email</label>
                                             <Input
                                                 type="email"
                                                 value={newClientEmail}
@@ -549,7 +332,7 @@ function Dashboard() {
                                             />
                                         </div>
                                         <div className="space-y-2">
-                                            <label className="text-xs uppercase text-white/50 tracking-wider">Temporary Password</label>
+                                            <label className="text-xs uppercase text-white/70 tracking-wider">Temporary Password</label>
                                             <Input
                                                 type="password"
                                                 value={newClientTempPassword}
@@ -557,7 +340,7 @@ function Dashboard() {
                                                 minLength={8}
                                                 placeholder="Leave blank to use env default"
                                                 autoComplete="new-password"
-                                                className="bg-charcoal/50 border-white/10 text-white placeholder:text-white/30"
+                                                className="bg-charcoal/50 border-white/10 text-white placeholder:text-white/70"
                                             />
                                         </div>
                                         <Button type="submit" disabled={isCreatingClient} className="w-full bg-gold text-charcoal hover:bg-gold/80">
@@ -573,14 +356,14 @@ function Dashboard() {
                                         <Save className="w-5 h-5 text-gold" />
                                         Deliver reviewed artifacts
                                     </CardTitle>
-                                    <CardDescription className="text-white/40">
+                                    <CardDescription className="text-white/70">
                                         Upload proposals, workflow maps, ROI notes, and handover files into the client&apos;s private workspace.
                                     </CardDescription>
                                 </CardHeader>
                                 <CardContent>
                                     <form onSubmit={handleUpload} className="space-y-4">
                                         <div className="space-y-2">
-                                            <label className="text-xs uppercase text-white/50 tracking-wider">Select Client</label>
+                                            <label className="text-xs uppercase text-white/70 tracking-wider">Select Client</label>
                                             <select
                                                 required
                                                 value={selectedClientForUpload}
@@ -596,7 +379,7 @@ function Dashboard() {
                                             </select>
                                         </div>
                                         <div className="space-y-2">
-                                            <label className="text-xs uppercase text-white/50 tracking-wider">Document Title</label>
+                                            <label className="text-xs uppercase text-white/70 tracking-wider">Document Title</label>
                                             <Input
                                                 value={docTitle}
                                                 onChange={e => setDocTitle(e.target.value)}
@@ -606,7 +389,7 @@ function Dashboard() {
                                             />
                                         </div>
                                         <div className="space-y-2">
-                                            <label className="text-xs uppercase text-white/50 tracking-wider">PDF File</label>
+                                            <label className="text-xs uppercase text-white/70 tracking-wider">PDF File</label>
                                             <Input
                                                 type="file"
                                                 accept=".pdf,.docx,.doc"
@@ -632,22 +415,22 @@ function Dashboard() {
                     <motion.div
                         initial={{ opacity: 0, scale: 0.95 }}
                         animate={{ opacity: 1, scale: 1 }}
-                        className="w-full max-w-2xl bg-charcoal border border-white/10 rounded-xl shadow-2xl overflow-hidden"
+                        className="max-h-[88dvh] overflow-y-auto w-full max-w-2xl bg-charcoal border border-white/10 rounded-xl shadow-2xl"
                         onClick={(e) => e.stopPropagation()}
                     >
                         {/* Modal Header */}
                         <div className="p-6 border-b border-white/5 flex items-start justify-between bg-white/5">
                             <div>
-                                <div className="flex items-center gap-3 mb-1">
+                                <div className="flex flex-wrap items-center gap-3 mb-1">
                                     <h2 className="text-xl font-bold font-heading text-white">{selectedLead.name}</h2>
                                     {getScoreBadge(selectedLead.score)}
                                 </div>
-                                <div className="flex items-center gap-4 text-xs text-white/50">
+                                <div className="flex flex-wrap items-center gap-4 text-xs text-white/70">
                                     <span className="flex items-center gap-1.5"><Mail className="w-3.5 h-3.5" /> {selectedLead.email}</span>
                                     {selectedLead.company && <span className="flex items-center gap-1.5"><Building2 className="w-3.5 h-3.5" /> {selectedLead.company}</span>}
                                 </div>
                             </div>
-                            <Button variant="ghost" size="sm" onClick={() => setSelectedLead(null)} className="text-white/40 hover:text-white">✕</Button>
+                            <Button variant="ghost" aria-label="Close enquiry" size="sm" onClick={() => setSelectedLead(null)} className="text-white/70 hover:text-white">✕</Button>
                         </div>
 
                         {/* Modal Body */}
@@ -671,7 +454,7 @@ function Dashboard() {
                             {selectedLead.draft_reply && (
                                 <div>
                                     <div className="flex items-center justify-between mb-2">
-                                        <h4 className="text-xs font-bold text-white/40 uppercase tracking-widest">Draft Reply</h4>
+                                        <h4 className="text-xs font-bold text-white/70 uppercase tracking-widest">Draft Reply</h4>
                                         <Button
                                             size="sm"
                                             variant="outline"
